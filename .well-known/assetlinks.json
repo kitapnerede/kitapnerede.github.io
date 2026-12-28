@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.virtuallibrary.virtual_library",
+      "sha256_cert_fingerprints": [
+        "A2:05:F7:9B:3A:2B:53:2F:F4:DB:15:88:CE:50:5D:62:92:CE:FB:A8:FB:FB:F0:49:FC:12:8A:DF:1A:63:F5:97"
+      ]
+    }
+  }
+]
