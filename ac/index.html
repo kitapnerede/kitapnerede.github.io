@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitap Nerede bağlantısı</title>
+<style>
+:root { color-scheme: light dark; --paper: #faf6ee; --ink: #2a2420; --soft: #6b5f55; --accent: #8a3b2a; }
+@media (prefers-color-scheme: dark) { :root { --paper: #1b1613; --ink: #ece3d6; --soft: #b3a596; --accent: #e0a07f; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 system-ui, sans-serif; }
+main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.25; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; }
+a { color: var(--accent); }
+li { margin: .35rem 0; }
+.date { color: var(--soft); font-size: .95rem; }
+</style>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Rafının fotoğrafını çek, aradığın kitabı bul.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kitap Nerede">
+<meta property="og:title" content="Kitap Nerede'de aç">
+<meta property="og:description" content="Rafının fotoğrafını çek, aradığın kitabı bul. Bağlantıyı açmak için dokun.">
+<meta property="og:image" content="https://kitapnerede.github.io/ac/onizleme.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<style>
+.btn { display: block; box-sizing: border-box; width: 100%; text-align: center; padding: .9rem 1rem; border: 1px solid var(--accent); border-radius: 12px; margin: .75rem 0; background: var(--accent); color: var(--paper); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn.second { background: none; color: var(--accent); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="baslik">Kitap Nerede</h1>
+<p>Kitap Nerede, kitaplığını düzenlediğin ve okurlarla paylaştığın bir uygulama. Rafının fotoğrafını çek, aradığın kitabı bul.</p>
+<a id="ac" class="btn" hidden>Uygulamada aç</a>
+<p id="tarayici" hidden>Açılmazsa sağ üstteki menüden "Tarayıcıda aç"ı seç, sonra yeniden dokun.</p>
+<p id="eski" hidden>Profil açılmazsa uygulamayı güncelle.</p>
+<p id="iphone" hidden>Kitap Nerede şimdilik yalnızca Android telefonlarda var.</p>
+<div id="bilgisayar" hidden>
+<p>Bu bağlantıyı Android telefonunda aç: aynı mesajı telefonundan aç ya da bağlantıyı kendine gönder.</p>
+<button id="kopyala" class="btn second" type="button" hidden>Bağlantıyı kopyala</button>
+</div>
+<p id="yok" role="status" hidden>Uygulama açılmadıysa telefonunda yüklü değildir.</p>
+<section id="kapali" hidden>
+<h2>Uygulama sende yok mu?</h2>
+<p>Uygulama şimdilik küçük bir grupla deneniyor. Katılmak için bağlantıyı gönderen kişiye yaz.</p>
+<p>Deneme grubundaysan uygulamayı sana gönderilen katılma bağlantısından yükle. Sonra <strong>bu sayfaya geri dön</strong> ve "Uygulamada aç"a dokun.</p>
+</section>
+<section id="acik" hidden>
+<h2>Uygulama sende yok mu?</h2>
+<a class="btn second" href="https://play.google.com/store/apps/details?id=com.virtuallibrary.virtual_library">Google Play'den yükle</a>
+<ol id="adimlar" hidden>
+<li>Google Play'den yükle.</li>
+<li><strong>Bu sayfaya geri dön</strong> ve "Uygulamada aç"a dokun. Google Play'deki "Aç" düğmesi bu bağlantıyı taşımaz.</li>
+<li>Kayıt ol. Üyeliğin onaylanınca bağlantı ilk girişinde açılır.</li>
+</ol>
+</section>
+<noscript><p>Bağlantıyı açmak için tarayıcında JavaScript açık olmalı.</p></noscript>
+<p class="date">Gizlilik için bu sayfa paylaşımın içeriğini göstermez; içeriği yalnızca görme izni olan üyeler uygulamada görür. <a href="../gizlilik.html">Gizlilik</a></p>
+<script>
+(function () {
+  var OPEN = false;                    // true: uygulama herkese açık
+  var PKG = 'com.virtuallibrary.virtual_library';
+  var TITLES = {
+    post: 'Seninle bir gönderi paylaşıldı',
+    book: 'Seninle bir kitap paylaşıldı',
+    user: 'Seninle bir okur profili paylaşıldı'
+  };
+  var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  function el(id) { return document.getElementById(id); }
+  function show(id) { el(id).hidden = false; }
+  var q = new URLSearchParams(location.search), kind = null, id = null;
+  Object.keys(TITLES).forEach(function (k) {
+    var v = q.get(k);
+    if (!kind && v && UUID.test(v)) { kind = k; id = v.toLowerCase(); }
+  });
+  if (kind) el('baslik').textContent = TITLES[kind];
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) { show('iphone'); return; }
+  var install = OPEN ? 'acik' : 'kapali';
+  show(install);
+  if (!kind) return;                   // bozuk ya da boş bağlantı: genel tanıtım
+  var link = location.origin + location.pathname + '?' + kind + '=' + id;
+  // Tabletler "masaüstü sitesi" isterken Android yazmaz: dokunmatik Linux.
+  var android = /Android/.test(ua) ||
+    (/Linux/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!android) {
+    show('bilgisayar');
+    if (navigator.clipboard) {
+      var copy = el('kopyala');
+      copy.hidden = false;
+      copy.onclick = function () {
+        navigator.clipboard.writeText(link).then(function () {
+          copy.textContent = 'Kopyalandı';
+        });
+      };
+    }
+    return;
+  }
+  if (/; wv\)|Instagram|FBAN|FBAV/.test(ua)) {
+    el('ac').href = 'sanalkutuphane://' + kind + '/' + id; // gömülü tarayıcı intent:// açmaz
+    show('tarayici');
+  } else {
+    // Uygulama yoksa Chrome bu sayfaya &kur=1 ile döner.
+    el('ac').href = 'intent://' + kind + '/' + id + '#Intent;scheme=sanalkutuphane;package=' + PKG +
+      ';S.browser_fallback_url=' + encodeURIComponent(link + '&kur=1') + ';end';
+  }
+  show('ac');
+  show('adimlar');
+  if (kind === 'user') show('eski');
+  if (q.get('kur') === '1') {
+    show('yok');
+    el('yok').scrollIntoView();
+  }
+})();
+</script>
+
+</main>
+</body>
+</html>
